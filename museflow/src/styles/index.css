@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+/* ── Design Tokens ──────────────────────────── */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 22px;
+  --radius-xl: 32px;
+  --layer-base: 0;
+  --layer-panel: 10;
+  --layer-overlay: 50;
+  --layer-menu: 100;
+  --layer-cursor: 200;
+  --layer-toast: 300;
+}
+
+/* ── Minimal (Default) ──────────────────────── */
+[data-theme="minimal"] {
+  --bg-root: oklch(0.96 0.003 85);
+  --bg-surface: oklch(0.99 0.001 85);
+  --bg-elevated: oklch(1 0 0);
+  --bg-glass: oklch(0.97 0.003 85 / 0.72);
+  --tx-primary: oklch(0.15 0.005 85);
+  --tx-secondary: oklch(0.42 0.01 85);
+  --tx-muted: oklch(0.62 0.01 85);
+  --accent: oklch(0.56 0.19 42);
+  --accent-hover: oklch(0.51 0.2 42);
+  --accent-glow: oklch(0.56 0.19 42 / 0.35);
+  --accent-ghost: oklch(0.56 0.19 42 / 0.07);
+  --accent-dim: oklch(0.56 0.19 42 / 0.18);
+  --border: oklch(0.15 0.005 85 / 0.08);
+  --border-light: oklch(0.15 0.005 85 / 0.04);
+  --shadow: 0 4px 24px oklch(0 0 0 / 0.08);
+  --shadow-lg: 0 16px 48px oklch(0 0 0 / 0.12);
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+/* ── Base Styles ────────────────────────────── */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-root);
+  color: var(--tx-primary);
+  overflow: hidden;
+  height: 100vh;
+  transition: background 0.6s var(--ease-out), color 0.6s var(--ease-out);
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: none;
+  position: relative;
+}
+
+/* ── Theme Overlay System ────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-out);
+}
+
+/* Minimal: subtle grain texture */
+[data-theme="minimal"] body::before {
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Retro: CRT scanlines + warm vignette */
+[data-theme="retro"] body::before {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, oklch(0 0 0 / 0.06) 2px, oklch(0 0 0 / 0.06) 3px),
+    radial-gradient(ellipse at center, transparent 50%, oklch(0 0 0 / 0.3) 100%);
+}
+
+/* Punk: glitch stripes + blue tint scan */
+[data-theme="punk"] body::before {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(0deg, oklch(0.65 0.2 240 / 0.04) 0px, oklch(0.65 0.2 240 / 0.04) 2px, transparent 2px, transparent 6px),
+    linear-gradient(90deg, oklch(0.65 0.2 240 / 0.06) 0%, transparent 30%, transparent 70%, oklch(0.5 0.15 260 / 0.06) 100%);
+}
+
+/* Sci-fi: holographic scan lines */
+[data-theme="scifi"] body::before {
+  opacity: 1;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0px, transparent 4px, oklch(0.72 0.12 175 / 0.04) 4px, oklch(0.72 0.12 175 / 0.04) 5px),
+    linear-gradient(180deg, oklch(0.72 0.12 175 / 0.08) 0%, transparent 30%, transparent 70%, oklch(0.72 0.12 175 / 0.08) 100%);
+}
+
+/* Space: subtle star twinkle mask */
+[data-theme="space"] body::before {
+  opacity: 0.4;
+  background: radial-gradient(ellipse at center, transparent 40%, oklch(0.04 0.01 260 / 0.6) 100%);
+}
+
+/* Corridor: soft vignette */
+[data-theme="corridor"] body::before {
+  opacity: 1;
+  background: radial-gradient(ellipse at center, transparent 40%, oklch(0.1 0.01 70 / 0.5) 100%);
+}
+
+/* ── Theme-specific body FX ───────────────────── */
+/* Retro: warm CRT glow on text */
+[data-theme="retro"] .app-shell {
+  text-shadow: 0 0 1px oklch(0.9 0.09 75 / 0.3);
+}
+
+/* Punk: periodic glitch shake */
+[data-theme="punk"] .app-shell {
+  animation: punk-shake 0.25s infinite;
+}
+@keyframes punk-shake {
+  0%, 100% { transform: translate(0); }
+  20% { transform: translate(-1px, 0.5px); }
+  40% { transform: translate(1px, -0.5px); }
+  60% { transform: translate(0); }
+}
+
+/* Sci-fi: holographic font on headings */
+[data-theme="scifi"] .app-shell {
+  text-shadow: 0 0 2px oklch(0.72 0.12 175 / 0.3);
+}
+
+/* ── Scrollbar ──────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tx-muted);
+}
+
+/* ── Glass utility ──────────────────────────── */
+.glass {
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-light);
+}
+
+.glass-strong {
+  background: var(--bg-glass);
+  backdrop-filter: blur(30px);
+  border: 1px solid var(--border);
+}
+
+/* ── Focus ring ─────────────────────────────── */
+input:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Animations ─────────────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes logo-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-8px); }
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
